@@ -1,3 +1,556 @@
+Proyecto - introducción a JetpackCompose - Primer Corte
+1. Objetivo de la actividad
+Desarrollar una primera versión funcional de una aplicación móvil para el negocio
+asignado a cada estudiante al inicio del curso.
+El propósito es aplicar los conocimientos adquiridos en las primeras sesiones:
+componentes de Jetpack Compose, organización de interfaces, listas,
+componentes reutilizables, manejo de estado y eventos, personalización con
+Material 3 y navegación entre pantallas.
+La aplicación debe tener una identidad propia y ofrecer funcionalidades
+relacionadas con las necesidades del negocio seleccionado.
+2. Requisitos de la aplicación
+A. Diseño e identidad visual
+La aplicación debe contar con una interfaz personalizada y coherente con el
+negocio.
+Se requiere:
+● Nombre e identidad visual del negocio.
+● Paleta de colores personalizada mediante Material 3.
+● Configuración del tema utilizando Color.kt, Theme.kt y Type.kt.
+● Uso adecuado de tipografías, imágenes, espaciados y componentes
+visuales.
+● Interfaz organizada, legible y visualmente consistente.
+Importante: no se trata únicamente de cambiar el nombre y los colores de
+ElectroStore. El diseño debe adaptarse al contexto de cada negocio.
+
+B. Navegación entre pantallas
+La aplicación debe contar con mínimo tres pantallas diferentes y funcionales,
+implementadas mediante Navigation Compose.
+Las pantallas deben tener propósitos definidos y permitir al usuario desplazarse
+entre ellas.
+Algunos ejemplos:
+● Restaurante: Inicio, Menú y Mi pedido.
+● Tienda: Inicio, Catálogo y Carrito.
+● Gimnasio: Inicio, Planes y Mis actividades.
+● Librería: Inicio, Catálogo y Favoritos.
+● Servicios: Inicio, Servicios y Mis solicitudes.
+Se debe utilizar NavController y NavHost para gestionar la navegación.
+C. Componentes y organización
+La aplicación debe utilizar los componentes y conceptos vistos en clase:
+● Layouts como Column, Row y Box.
+● Modificadores para tamaños, espacios y distribución.
+● Componentes Material 3 como Card, Button, Text, OutlinedTextField, entre
+otros.
+● Al menos una lista dinámica utilizando LazyColumn o LazyRow.
+● Una data class para representar la información principal del negocio.
+● Una colección con mínimo seis elementos relacionados con el negocio.
+● Mínimo dos componentes @Composable reutilizables.
+Los elementos de las listas deben generarse a partir de colecciones de datos y no
+mediante tarjetas escritas manualmente una por una.
+D. Funcionalidades interactivas
+La aplicación debe implementar mínimo tres funcionalidades interactivas
+reales, utilizando estado y eventos de Jetpack Compose.
+Se aplicará la siguiente condición:
+Una (1) funcionalidad puede ser una de las desarrolladas durante las clases.
+Las otras dos (2) deben ser funcionalidades nuevas, propuestas e
+implementadas por el estudiante y adaptadas a su negocio.
+Entre las funcionalidades trabajadas en clase se encuentran:
+
+● Búsqueda y filtrado de productos.
+● Agregar y quitar elementos de un carrito.
+● Aumentar y disminuir cantidades.
+● Mostrar las cantidades seleccionadas en otra pantalla.
+Los estudiantes pueden reutilizar una de estas funcionalidades como parte de su
+proyecto, pero deberán desarrollar otras dos que aporten valor a la aplicación.
+Ejemplos de funcionalidades nuevas:
+● Filtrar elementos por categorías seleccionables.
+● Ordenar productos o servicios por precio, nombre o calificación.
+● Marcar y desmarcar elementos favoritos y consultarlos en otra pantalla.
+● Calcular automáticamente el valor total de un pedido.
+● Aplicar descuentos según condiciones definidas.
+● Crear un formulario con validaciones y mostrar un resumen de la
+información ingresada.
+● Seleccionar una fecha, horario o turno y mostrar la selección.
+● Comparar productos, planes o servicios.
+● Configurar opciones de un producto o servicio y actualizar su resumen.
+Estos son ejemplos, no una lista cerrada. Cada estudiante puede proponer
+funcionalidades diferentes siempre que sean coherentes con su negocio.
+Condiciones importantes:
+● Las tres funcionalidades deben realizar acciones reales y producir cambios
+visibles en la aplicación.
+● No se considerarán funcionalidades los botones que no hacen nada o las
+pantallas que únicamente muestran información estática.
+● Las dos funcionalidades nuevas deben ser diferentes entre sí y representar
+comportamientos distintos, no simples variaciones visuales de la misma
+acción.
+● Se valorará que las funcionalidades respondan a necesidades reales del
+negocio.
+● No es obligatorio implementar un carrito si no tiene sentido para el tipo de
+aplicación.
+3. Alcance del proyecto
+Para este primer corte no es necesario implementar:
+● Bases de datos.
+● Conexión a API.
+● Autenticación real.
+● Persistencia de información.
+
+● Arquitectura MVVM.
+● Uso de ViewModel.
+Se pueden utilizar datos locales definidos directamente en el proyecto.
+Lo importante es demostrar el manejo de interfaces, componentes, navegación,
+estado y eventos.
+
+package com.example.cinescreen
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// ==========================================
+// 1. MODELO DE DATOS
+// ==========================================
+data class Movie(
+    val id: Int,
+    val title: String,
+    val genre: String,
+    val rating: String,
+    val duration: String,
+    val pricePerTicket: Double,
+    @DrawableRes val imageRes: Int
+)
+
+// ==========================================
+// 2. COLECCIÓN DE DATOS (REPOSITORIO)
+// ==========================================
+object MovieRepository {
+    val movieList = listOf(
+        Movie(
+            id = 1,
+            title = "Inception",
+            genre = "Ciencia Ficción",
+            rating = "4.8",
+            duration = "2h 28m",
+            pricePerTicket = 12000.0,
+            imageRes = R.drawable.poster_inception // Asegúrate de tener esta imagen en res/drawable
+        ),
+        Movie(
+            id = 2,
+            title = "Spider-Man: Across the Spider-Verse",
+            genre = "Animación / Acción",
+            rating = "4.9",
+            duration = "2h 20m",
+            pricePerTicket = 14000.0,
+            imageRes = R.drawable.poster_spiderman
+        ),
+        Movie(
+            id = 3,
+            title = "Oppenheimer",
+            genre = "Biografía / Drama",
+            rating = "4.7",
+            duration = "3h 00m",
+            pricePerTicket = 15000.0,
+            imageRes = R.drawable.poster_oppenheimer
+        ),
+        Movie(
+            id = 4,
+            title = "Interstellar",
+            genre = "Ciencia Ficción",
+            rating = "4.9",
+            duration = "2h 49m",
+            pricePerTicket = 13000.0,
+            imageRes = R.drawable.poster_interstellar
+        )
+    )
+}
+
+// ==========================================
+// 3. MAIN ACTIVITY
+// ==========================================
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    CinemaScreen()
+                }
+            }
+        }
+    }
+}
+
+// ==========================================
+// 4. PANTALLA PRINCIPAL
+// ==========================================
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CinemaScreen() {
+    val allMovies = MovieRepository.movieList
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedMovie by remember { mutableStateOf<Movie?>(null) }
+
+    val filteredMovies = remember(searchQuery) {
+        if (searchQuery.isEmpty()) {
+            allMovies
+        } else {
+            allMovies.filter { movie ->
+                movie.title.contains(searchQuery, ignoreCase = true) ||
+                        movie.genre.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "🎬 Sala de Cine - Cartelera",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            // Campo de Búsqueda
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    placeholder = { Text("Buscar película o género...") },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = android.R.drawable.ic_menu_search),
+                            contentDescription = "Buscar"
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(
+                                    painter = painterResource(id = android.R.drawable.ic_menu_close_clear_cancel),
+                                    contentDescription = "Limpiar"
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+
+            // Encabezado
+            item {
+                Text(
+                    text = if (searchQuery.isEmpty()) "Películas Disponibles" else "Resultados (${filteredMovies.size})",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+
+            if (filteredMovies.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No se encontraron películas",
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
+                }
+            } else {
+                items(
+                    items = filteredMovies,
+                    key = { movie -> movie.id }
+                ) { movie ->
+                    MovieCard(
+                        movie = movie,
+                        onBuyTicketsClick = { selectedMovie = movie }
+                    )
+                }
+            }
+        }
+
+        selectedMovie?.let { movie ->
+            PurchaseDialog(
+                movie = movie,
+                onDismiss = { selectedMovie = null }
+            )
+        }
+    }
+}
+
+// ==========================================
+// 5. DIÁLOGO INTERACTIVO DE COMPRA
+// ==========================================
+@Composable
+fun PurchaseDialog(
+    movie: Movie,
+    onDismiss: () -> Unit
+) {
+    var ticketCount by remember { mutableIntStateOf(1) }
+    val context = LocalContext.current
+    val totalPrice = ticketCount * movie.pricePerTicket
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Comprar Entradas",
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = movie.title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Cantidad de boletos:")
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = { if (ticketCount > 1) ticketCount-- },
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Text("-", fontSize = 18.sp)
+                        }
+
+                        Text(
+                            text = "$ticketCount",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+
+                        OutlinedButton(
+                            onClick = { ticketCount++ },
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Text("+", fontSize = 18.sp)
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Total a pagar:", fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "$${totalPrice.toInt()}",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    Toast.makeText(
+                        context,
+                        "¡Reserva confirmada para ${movie.title}! ($ticketCount boletos)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    onDismiss()
+                }
+            ) {
+                Text("Confirmar Compra")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar")
+            }
+        }
+    )
+}
+
+// ==========================================
+// 6. COMPONENTE REUTILIZABLE (MOVIE CARD)
+// ==========================================
+@Composable
+fun MovieCard(
+    movie: Movie,
+    onBuyTicketsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(id = movie.imageRes),
+                contentDescription = "Póster de ${movie.title}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(width = 90.dp, height = 120.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = movie.title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = movie.genre,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "⭐ ${movie.rating}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "⏱ ${movie.duration}",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = onBuyTicketsClick,
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.height(32.dp)
+                ) {
+                    Text(text = "Comprar boletos", fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+Segundo corte — Evolución de la aplicación del
+negocio
+
+Cada estudiante deberá continuar el desarrollo de la aplicación correspondiente al negocio asignado al
+inicio del semestre, cuya primera versión presentó en el primer corte. El objetivo es mejorar la
+aplicación aplicando los conceptos de estructura de proyectos Android, arquitectura MVVM y
+almacenamiento local con Room.
+No se debe desarrollar una aplicación nueva: se espera una evolución funcional del proyecto existente,
+conservando su propósito original.
+1. Estructura y organización del proyecto
+La aplicación debe presentar una separación clara de responsabilidades:
+• Modelos de datos y capa de datos (entidades, DAO, base de datos y Repository).
+• ViewModel para gestionar los datos y los estados de la interfaz.
+• Pantallas y componentes en Jetpack Compose, con navegación funcional.
+2. Almacenamiento local con Room
+• Base de datos Room con mínimo dos entidades relacionadas funcionalmente con el negocio.
+• Operaciones de creación, consulta, actualización y eliminación (CRUD) sobre al menos una entidad.
+• DAO, Repository y ViewModel, con Flow o StateFlow para observar la información.
+• Persistencia de los datos al cerrar y volver a abrir la aplicación.
+3. Funcionalidades nuevas
+Implementar mínimo cinco funcionalidades nuevas, adaptadas al negocio y conectadas con los datos
+almacenados en Room:
+• Registro: formulario para crear registros.
+• Consulta: pantalla con registros almacenados localmente.
+• Edición: modificación de registros existentes.
+• Eliminación o cambio de estado: según las necesidades del negocio.
+• Funcionalidad complementaria: filtros, búsquedas, estadísticas, asociaciones entre entidades,
+historiales u otra opción pertinente.
+Las funcionalidades deben representar mejoras respecto a la primera versión. Cambios únicamente visuales
+no cuentan como funcionalidades nuevas.
+
+Página 2
+
+4. Interfaz, navegación e ícono
+Las nuevas funcionalidades deben integrarse en pantallas de Jetpack Compose, con navegación
+adecuada, validaciones básicas y reutilización de componentes cuando corresponda.
+La aplicación debe contar con un ícono de lanzamiento personalizado, acorde con la identidad del
+negocio. No se acepta el ícono predeterminado de Android Studio. El ícono no cuenta como una de las
+cinco funcionalidades nuevas.
+
 # Cineverse-Entregable_2
 
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
